@@ -6,7 +6,7 @@ Name:           ipu6-camera-hal
 Summary:        Hardware abstraction layer for Intel IPU6
 URL:            https://github.com/intel/ipu6-camera-hal
 Version:        0.0
-Release:        30.%{commitdate}git%{shortcommit}%{?dist}
+Release:        31.%{commitdate}git%{shortcommit}%{?dist}
 License:        Apache-2.0
 
 Patch1:         0001-Drop-Werror.patch
@@ -16,6 +16,7 @@ Source1:        60-intel-ipu6.rules
 Source2:        v4l2-relayd-tgl
 Source3:        v4l2-relayd-adl
 Source4:        ipu6-driver-select.sh
+Source5:        v4l2-relayd-wait-psys.conf
 
 BuildRequires:  systemd-rpm-macros
 BuildRequires:  ipu6-camera-bins-devel >= 0.0-16
@@ -68,6 +69,9 @@ install -p -m 0644 %{SOURCE2} %{buildroot}%{_datadir}/defaults/etc/camera/ipu6/v
 install -p -m 0644 %{SOURCE3} %{buildroot}%{_datadir}/defaults/etc/camera/ipu6ep/v4l2-relayd
 install -p -m 0644 %{SOURCE3} %{buildroot}%{_datadir}/defaults/etc/camera/ipu6epmtl/v4l2-relayd
 
+# Make the icamerasrc relay wait for /dev/ipu-psys0
+install -p -D -m 0644 %{SOURCE5} %{buildroot}%{_unitdir}/v4l2-relayd@icamerasrc.service.d/wait-psys.conf
+
 # Script to switch between proprietary and foss ipu6 stacks
 install -p -D -m 0755 %{SOURCE4} %{buildroot}%{_bindir}/ipu6-driver-select
 
@@ -78,6 +82,7 @@ install -p -D -m 0755 %{SOURCE4} %{buildroot}%{_bindir}/ipu6-driver-select
 if [ -S /run/udev/control ]; then
     /usr/bin/udevadm control --reload
     /usr/bin/udevadm trigger /sys/devices/pci0000:00/0000:00:05.0
+    /usr/bin/udevadm trigger --subsystem-match=intel-ipu6-psys
 fi
 
 
@@ -88,6 +93,8 @@ fi
 %{_libdir}/libcamhal
 %{_datadir}/defaults
 %{_udevrulesdir}/60-intel-ipu6.rules
+%dir %{_unitdir}/v4l2-relayd@icamerasrc.service.d
+%{_unitdir}/v4l2-relayd@icamerasrc.service.d/wait-psys.conf
 
 %files devel
 %{_includedir}/libcamhal
@@ -96,7 +103,12 @@ fi
 
 
 %changelog
-* Tue Oct 13 2026 Kate Hsuan <hpa@redhat.com> - 0.0-28.20260925git7ccab62
+* Fri Dec 25 2026 Praveen Puglia <praveenpuglia@gmail.com> - 0.0-31.20260925git7ccab62
+- Make v4l2-relayd@icamerasrc wait for /dev/ipu-psys0, it fails with EPERM when
+  it starts before the psys driver has registered
+- Resolves: #7563
+
+* Tue Oct 13 2026 Kate Hsuan <hpa@redhat.com> - 0.0-30.20260925git7ccab62
 - Update to the upstream commit 7ccab62
 - Resolves: #7562
 

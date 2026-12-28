@@ -25,4 +25,4 @@ GOTO="ipu6_end"
 
 LABEL="ipu6_end"
 
-KERNEL=="ipu-psys0", TAG+="uaccess"
+KERNEL=="ipu-psys0", TAG+="uaccess", TAG+="systemd"
